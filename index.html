@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Un cadeau pour toi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Allura;src:url(allura.woff2);font-display:swap}
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#35101a;overflow:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+video{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+#hint{position:absolute;left:50%;bottom:max(5%,22px);transform:translateX(-50%);white-space:nowrap;padding:8px 26px 10px;border-radius:99px;background:rgba(38,8,18,.82);color:#fff0cf;font:30px/1.2 Allura,cursive;transition:opacity .5s}
+#hint.off{opacity:0}
+#scene:focus-visible #hint{outline:3px solid #f0c676}
+</style></head><body>
+<button id="scene" aria-label="Lancer la vidéo avec la musique">
+<video id="v" src="cadeau.mp4" poster="poster.jpg" autoplay muted playsinline preload="auto"></video>
+<span id="hint">Touche l'écran pour la musique</span></button>
+<script>{
+const v=document.getElementById('v'),h=document.getElementById('hint');
+const say=s=>{h.textContent=s;h.classList.remove('off')};
+v.muted=true;
+// Les téléphones n'autorisent le démarrage automatique que sans le son.
+const auto=()=>v.play().catch(()=>say('Touche pour ouvrir ton cadeau'));
+auto();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v.paused&&!v.ended)auto()});
+// Au toucher : le son s'active et l'histoire reprend du début.
+document.getElementById('scene').addEventListener('click',()=>{
+  if(v.muted||v.ended){v.muted=false;v.currentTime=0;h.classList.add('off');v.play().catch(()=>say('Touche encore une fois'))}
+  else if(v.paused){h.classList.add('off');v.play()}
+});
+v.addEventListener('ended',()=>setTimeout(()=>say(v.muted?'Revoir avec la musique':'Revoir'),2500));
+}</script></body></html>
